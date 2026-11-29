@@ -1,6 +1,9 @@
 # Publica o site e o sistema de estoque no GitHub Pages a cada atualização.
 # Site: https://sawanlobo11.github.io/Site-Bella-Flor/
 # Estoque e vendas: https://sawanlobo11.github.io/Site-Bella-Flor/estoque/
+#
+# Duas etapas separadas (montar e publicar), como o GitHub recomenda: a publicação
+# só começa depois que o pacote da primeira etapa já está registrado.
 name: Publicar no GitHub Pages
 
 on:
@@ -18,11 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  publicar:
+  montar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Montar a pasta publicada
@@ -31,5 +31,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
