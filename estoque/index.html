@@ -107,7 +107,7 @@ h1, h2, h3 { text-wrap: balance; font-weight: 700; letter-spacing: -0.02em; }
 .sinc.ok i { background: #5fd06a; }
 .sinc.erro i { background: #ff6b5e; }
 .sinc-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-nav); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-8);
+.abas { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-nav); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-4);
   background: var(--noite); border-top: 2px solid var(--ouro);
   padding: 6px var(--gutter-d) calc(6px + env(safe-area-inset-bottom, 0px)) var(--gutter); }
 .abas a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; border-radius: var(--r-12);
@@ -342,6 +342,36 @@ th[aria-sort="descending"] .ordenar .ico { transform: rotate(180deg); }
 .tag.cancel { background: var(--zerado-fundo); color: var(--zerado); border-color: transparent; }
 .tag.pend { background: var(--baixo-fundo); color: var(--baixo); border-color: transparent; }
 
+/* ================= Movimentações ================= */
+.mov-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-16); }
+.mov-produtos { display: none; }
+.escolher-prod { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--e-8); min-height: 52px; padding: 0 var(--e-16); border: 1px solid var(--borda-campo); border-radius: var(--r-12); background: var(--cartao); text-align: left; }
+.escolher-prod span { min-width: 0; overflow-wrap: anywhere; }
+.escolher-prod small { display: block; font-size: var(--t-12); color: var(--suave); }
+.escolher-prod b { font-size: var(--t-16); }
+.prod-hist { list-style: none; margin: 0; padding: var(--e-4) 0; }
+.prod-hist li button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--e-8); align-items: center; padding: var(--e-12); border: 0; border-bottom: 1px solid var(--linha); background: none; text-align: left; transition: background-color var(--dur-rapida) var(--ease-padrao); }
+.prod-hist li:last-child button { border-bottom: 0; }
+.prod-hist li button:hover { background: var(--papel); }
+.prod-hist li button[aria-current="true"] { background: var(--noite); color: #fff; }
+.prod-hist li button[aria-current="true"] small { color: var(--claro); }
+.prod-hist b { font-weight: 700; overflow-wrap: anywhere; }
+.prod-hist small { grid-column: 1 / -1; font-size: var(--t-12); color: var(--suave); }
+.prod-hist .saldo { font-weight: 700; font-size: var(--t-14); white-space: nowrap; }
+.mov-filtros { display: grid; gap: var(--e-8); }
+.mov-resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-8); }
+.mov-resumo .tile strong { font-size: 20px; }
+.mov-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--e-4) var(--e-12); }
+.mov-cabeca h2 { overflow-wrap: anywhere; }
+.mov-cabeca .saldo-atual { font-size: var(--t-14); color: var(--suave); }
+.mov-cabeca .saldo-atual b { color: var(--texto); font-size: var(--t-16); }
+.dia-sep { padding: var(--e-8) var(--e-12); background: var(--papel); border-bottom: 1px solid var(--linha); font-size: var(--t-12); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+.hist-lista button.t { display: block; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--texto); text-align: left; overflow-wrap: anywhere; }
+.hist-lista button.t:hover { color: var(--orquidea-escura); text-decoration: underline; }
+.mv.venda { background: var(--vence-fundo); color: var(--orquidea-escura); }
+.mv.cancelamento { background: var(--ok-fundo); color: var(--ok); }
+.link-painel { font-size: var(--t-14); font-weight: 600; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; min-height: var(--alvo); display: inline-flex; align-items: center; }
+
 /* ================= Faturamento ================= */
 .grafico-wrap { position: relative; padding: var(--e-8) var(--e-12) var(--e-12); outline: none; touch-action: pan-y; }
 .grafico-wrap:focus-visible { outline: 3px solid var(--orquidea); outline-offset: -3px; border-radius: var(--r-12); }
@@ -507,6 +537,9 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   .medidor { width: 112px; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
+  .marca-txt span { display: none; }
+  .sinc-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .abas a { padding: 0 var(--e-12); }
   .itens td.c-custo, .itens th.c-custo, .itens td.c-min, .itens th.c-min { display: none; }
 }
 
@@ -546,7 +579,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   .marca img { width: 30px; height: 30px; }
   .marca-txt span { display: none; }
   .abas { position: static; display: flex; gap: var(--e-4); margin-left: auto; padding: 0; border: 0; background: none; }
-  .abas a { flex-direction: row; gap: 6px; min-height: 40px; padding: 0 var(--e-12); border-radius: 999px; font-size: 13px; }
+  .abas a { flex-direction: row; gap: 6px; min-height: 40px; padding: 0 var(--e-8); border-radius: 999px; font-size: 13px; }
   .abas .ico { width: 18px; height: 18px; }
   .selo-alerta { position: static; }
   .sinc { margin-left: var(--e-8); }
@@ -556,6 +589,14 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   .cart-rodape { position: static; }
   .carrinho { max-height: 94dvh; }
   dialog { max-height: 96dvh; }
+}
+@media (min-width: 768px) {
+  .mov-resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .mov-layout { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: start; }
+  .mov-produtos { display: block; position: sticky; top: var(--e-24); max-height: calc(100dvh - 48px); overflow-y: auto; }
+  .escolher-prod { display: none; }
 }
 /* Telas bem largas: histórico ao lado da lista */
 @media (min-width: 1440px) {
@@ -590,6 +631,8 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
   <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-direita" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
 </svg>
 
@@ -603,6 +646,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     <nav class="abas" aria-label="Áreas do sistema">
       <a href="#estoque" data-vista="estoque" id="abaEstoque"><svg class="ico" aria-hidden="true"><use href="#i-caixa"/></svg><span>Estoque</span><span class="selo-alerta" id="seloAlerta" hidden></span></a>
       <a href="#vendas" data-vista="vendas"><svg class="ico" aria-hidden="true"><use href="#i-sacola"/></svg><span>Vendas</span></a>
+      <a href="#movimentacoes" data-vista="movimentacoes"><svg class="ico" aria-hidden="true"><use href="#i-historico"/></svg><span>Movimentos</span></a>
       <a href="#faturamento" data-vista="faturamento"><svg class="ico" aria-hidden="true"><use href="#i-grafico"/></svg><span>Faturamento</span></a>
     </nav>
     <div class="sinc" id="sinc" role="status"><i aria-hidden="true"></i><span class="sinc-txt" id="sincTxt">Conectando</span></div>
@@ -663,7 +707,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       </section>
 
       <section class="painel hist" aria-labelledby="tHist">
-        <div class="painel-topo"><h2 id="tHist">Últimas movimentações</h2></div>
+        <div class="painel-topo linha"><h2 id="tHist">Últimas movimentações</h2><a class="link-painel" href="#movimentacoes" data-ir-prod="">Ver todas</a></div>
         <ul class="hist-lista" id="historico"></ul>
         <div class="vazio" id="histVazio" hidden><b>Nada ainda</b>Entradas, vendas e perdas aparecem aqui.</div>
         <div class="ver-mais" id="histMais" hidden><button type="button" class="btn btn-texto" id="btnHistMais">Ver mais</button></div>
@@ -727,6 +771,53 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     <button class="ir-venda" id="irVenda" type="button" aria-controls="carrinho"><span id="irVendaTxt"></span><strong id="irVendaVal" class="num"></strong></button>
   </section>
 
+  <!-- ================= MOVIMENTAÇÕES ================= -->
+  <section class="vista" id="vista-movimentacoes" aria-labelledby="tMovs" hidden>
+    <div class="cabeca">
+      <div><h1 id="tMovs" tabindex="-1">Movimentações</h1><p>Tudo o que entrou e saiu do estoque, por produto.</p></div>
+      <div class="cabeca-acoes">
+        <button class="btn btn-linha" id="btnCsvMovs" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar planilha</button>
+      </div>
+    </div>
+    <div class="mov-layout">
+      <aside class="painel mov-produtos" aria-labelledby="tMovProds">
+        <div class="painel-topo">
+          <h2 id="tMovProds">Produtos</h2>
+          <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-busca"/></svg><span class="sr">Buscar produto</span><input id="movBuscaProd" type="search" placeholder="Buscar produto" autocomplete="off"></label>
+        </div>
+        <ul class="prod-hist" id="movProdLista"></ul>
+      </aside>
+      <div class="mov-coluna" style="display:grid;gap:var(--e-16);min-width:0">
+        <button type="button" class="escolher-prod" id="btnEscolherProd" aria-haspopup="dialog"><span><small>Produto</small><b id="escolherProdNome">Todos os produtos</b></span><svg class="ico" aria-hidden="true"><use href="#i-direita"/></svg></button>
+        <div class="mov-filtros">
+          <div class="chips" id="movTipos" aria-label="Tipo de movimentação">
+            <button type="button" class="chip" data-tipo="todos" aria-pressed="true">Todas</button>
+            <button type="button" class="chip" data-tipo="entrada" aria-pressed="false">Entradas</button>
+            <button type="button" class="chip" data-tipo="venda" aria-pressed="false">Vendas</button>
+            <button type="button" class="chip" data-tipo="saida" aria-pressed="false">Saídas</button>
+            <button type="button" class="chip" data-tipo="perda" aria-pressed="false">Perdas</button>
+            <button type="button" class="chip" data-tipo="ajuste" aria-pressed="false">Contagens</button>
+          </div>
+          <div class="periodos" role="tablist" aria-label="Período das movimentações" id="movPeriodos">
+            <button role="tab" data-mper="7" aria-selected="false">7 dias</button>
+            <button role="tab" data-mper="30" aria-selected="false">30 dias</button>
+            <button role="tab" data-mper="tudo" aria-selected="true">Tudo</button>
+          </div>
+        </div>
+        <section class="painel" aria-labelledby="tMovSel">
+          <div class="painel-topo">
+            <div class="mov-cabeca"><h2 id="tMovSel">Todos os produtos</h2><span class="saldo-atual" id="movSaldo"></span></div>
+            <div class="mov-resumo" id="movResumo"></div>
+          </div>
+          <ul class="hist-lista" id="movLista"></ul>
+          <div class="vazio" id="movVazio" hidden></div>
+          <div class="ver-mais" id="movMais" hidden><button type="button" class="btn btn-texto" id="btnMovMais">Ver mais</button></div>
+        </section>
+      </div>
+    </div>
+    <div class="espaco-fab" aria-hidden="true"></div>
+  </section>
+
   <!-- ================= FATURAMENTO ================= -->
   <section class="vista" id="vista-faturamento" aria-labelledby="fTitulo" hidden>
     <div class="cabeca">
@@ -772,6 +863,13 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
 </main>
 
 <!-- ================= JANELAS ================= -->
+<dialog id="dlgProdutos" aria-labelledby="dlgProdTit">
+  <div class="dlg-topo"><h2 id="dlgProdTit">Escolher produto</h2><button type="button" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div style="display:grid;gap:var(--e-8);padding:var(--e-12) var(--e-16) var(--e-16)">
+    <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-busca"/></svg><span class="sr">Buscar produto</span><input id="dlgBuscaProd" type="search" placeholder="Buscar produto" autocomplete="off"></label>
+    <ul class="prod-hist" id="dlgProdLista"></ul>
+  </div>
+</dialog>
 <dialog id="dlgItem" aria-labelledby="dlgItemTit">
   <div class="dlg-topo"><h2 id="dlgItemTit">Novo item</h2><button type="button" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form class="dlg" id="formItem" novalidate>
@@ -794,6 +892,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     <p class="erro-msg" id="itemErro" role="alert" hidden></p>
     <div class="dlg-rodape">
       <button type="button" class="btn btn-linha esq" id="btnExcluir" hidden>Excluir item</button>
+      <button type="button" class="btn btn-linha" id="btnHistItem" hidden><svg class="ico" aria-hidden="true"><use href="#i-historico"/></svg>Histórico</button>
       <button type="button" class="btn btn-linha" data-fechar>Cancelar</button>
       <button type="submit" class="btn btn-rosa" id="btnSalvarItem">Salvar</button>
     </div>
@@ -951,6 +1050,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     ordem: { campo: "situacao", dir: 1 }, histLimite: 8,
     itens: [], movs: [], vendas: [], categorias: { fisicos: [], organicos: [] },
     periodo: "dia", vBusca: "", carregado: false, podeEscrever: true,
+    movProd: "", movTipo: "todos", movPer: "tudo", movBusca: "", movLimite: 100,
   };
   let db = null, user = null, meuId = null, downloads = null, modoFirebase = false;
   let itemEditando = null, itemMov = null, itemExcluir = null, primeiraEntrada = false;
@@ -1153,7 +1253,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       const quem = (m.por && perfis[m.por] && perfis[m.por].name) || "";
       const qtd = m.tipo === "ajuste" ? `= ${nf.format(m.saldoApos)}` : `${t.sinal}${nf.format(m.qtd)}`;
       return `<li><span class="mv ${esc(m.tipo)}">${icone(t.icone)}<span class="sr">${esc(t.nome)}</span></span>
-        <div><div class="t">${esc(m.itemNome)}</div><div class="m">${esc(t.nome)}${m.motivo ? " · " + esc(m.motivo) : ""}<br>${esc(quando(m.em))}${quem ? " · " + esc(quem) : ""} · saldo ${esc(nf.format(m.saldoApos))}</div></div>
+        <div><button type="button" class="t" data-ir-prod="${esc(m.itemId || "")}" aria-label="Ver o histórico de ${esc(m.itemNome)}">${esc(m.itemNome)}</button><div class="m">${esc(t.nome)}${m.motivo ? " · " + esc(m.motivo) : ""}<br>${esc(quando(m.em))}${quem ? " · " + esc(quem) : ""} · saldo ${esc(nf.format(m.saldoApos))}</div></div>
         <span class="q num">${esc(qtd)} ${esc(m.unidade || "")}</span></li>`;
     }).join("");
   }
@@ -1248,6 +1348,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     $("#fPreco").value = paraCampo(it.preco);
     $("#fObs").value = it.obs || "";
     $("#btnExcluir").hidden = !itemEditando;
+    $("#btnHistItem").hidden = !itemEditando;
     $("#itemErro").hidden = true; $("#itemDescarte").hidden = true;
     $$("#formItem [aria-invalid]").forEach((i) => erroCampo(i, ""));
     $("#dlgItem").showModal();
@@ -1401,7 +1502,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   });
 
   /* ================= NAVEGAÇÃO ================= */
-  const VISTAS = ["estoque", "vendas", "faturamento"];
+  const VISTAS = ["estoque", "vendas", "movimentacoes", "faturamento"];
   const rolagem = {};
   let primeiraVista = true;
   function mostrarVista() {
@@ -1415,6 +1516,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     if (nova !== "vendas") fecharCarrinho();
     if (nova === "vendas") renderPDV();
     if (nova === "faturamento") renderFaturamento();
+    if (nova === "movimentacoes") renderMovimentacoes();
     renderIrVenda();
     if (mudou) {
       window.scrollTo(0, rolagem[nova] || 0);
@@ -1711,6 +1813,133 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     } catch (err) { const el = $("#canErro"); el.textContent = erroEscrita(err); el.hidden = false; }
     finally { btn.disabled = false; btn.textContent = "Cancelar venda"; }
   });
+
+
+  /* ================= MOVIMENTAÇÕES ================= */
+  const CLASSES = {
+    entrada: { nome: "Entrada", icone: "mais", sinal: "+" }, saida: { nome: "Saída", icone: "menos", sinal: "−" },
+    venda: { nome: "Venda", icone: "sacola", sinal: "−" }, perda: { nome: "Perda", icone: "menos", sinal: "−" },
+    ajuste: { nome: "Contagem", icone: "troca", sinal: "=" }, cancelamento: { nome: "Venda cancelada", icone: "mais", sinal: "+" },
+  };
+  // Separa vendas e cancelamentos das saídas e entradas comuns pelo motivo gravado
+  function classeMov(m) {
+    const mot = String(m.motivo || "");
+    if (m.tipo === "saida" && /^Venda #/.test(mot)) return "venda";
+    if (m.tipo === "entrada" && /^Venda #.*cancelada$/.test(mot)) return "cancelamento";
+    return CLASSES[m.tipo] ? m.tipo : "ajuste";
+  }
+  const passaTipo = (c, filtro) => filtro === "todos" || c === filtro || (filtro === "entrada" && c === "cancelamento");
+  function diaRotulo(iso) {
+    const d = inicioDia(new Date(iso)), hoje = inicioDia(new Date()), dias = Math.round((hoje - d) / 864e5);
+    if (dias === 0) return "Hoje";
+    if (dias === 1) return "Ontem";
+    return d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", year: d.getFullYear() !== hoje.getFullYear() ? "numeric" : undefined });
+  }
+  // Produtos com movimentação, mesmo os que já foram excluídos do estoque
+  function produtosComHistorico() {
+    const mapa = new Map();
+    estado.itens.forEach((i) => mapa.set(i.id, { id: i.id, nome: i.nome, unidade: i.unidade || "un", saldo: Number(i.quantidade) || 0, existe: true, n: 0, ultimo: "" }));
+    estado.movs.forEach((m) => {
+      if (!m.itemId) return;
+      let p = mapa.get(m.itemId);
+      if (!p) { p = { id: m.itemId, nome: m.itemNome, unidade: m.unidade || "un", saldo: null, existe: false, n: 0, ultimo: "" }; mapa.set(m.itemId, p); }
+      p.n += 1; if (m.em > p.ultimo) p.ultimo = m.em;
+    });
+    return [...mapa.values()].sort((a, b) => (b.ultimo || "").localeCompare(a.ultimo || "") || String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+  }
+  function listaProdutosHTML(termo) {
+    const t = norm(termo.trim()), todos = estado.movProd === "";
+    const prods = produtosComHistorico().filter((p) => !t || norm(p.nome).includes(t));
+    return (t ? "" : `<li><button type="button" data-prod="" aria-current="${todos}"><b>Todos os produtos</b><span class="saldo num">${estado.movs.length}</span><small>todas as movimentações</small></button></li>`) +
+      prods.map((p) => `<li><button type="button" data-prod="${esc(p.id)}" aria-current="${estado.movProd === p.id}">
+        <b>${esc(p.nome)}</b><span class="saldo num">${p.saldo === null ? "excluído" : `${esc(nf.format(p.saldo))} ${esc(p.unidade)}`}</span>
+        <small>${p.n ? `${p.n} ${p.n === 1 ? "movimentação" : "movimentações"} · última ${esc(quando(p.ultimo))}` : "sem movimentações"}</small></button></li>`).join("") +
+      (!prods.length && t ? `<li><div class="vazio" style="padding:var(--e-16)">Nenhum produto encontrado.</div></li>` : "");
+  }
+  function movsFiltradas() {
+    const limite = estado.movPer === "tudo" ? null : somaDias(inicioDia(new Date()), -(Number(estado.movPer) - 1));
+    return estado.movs.filter((m) => (!estado.movProd || m.itemId === estado.movProd) && (!limite || new Date(m.em) >= limite) && passaTipo(classeMov(m), estado.movTipo));
+  }
+  let geracaoMovs = 0;
+  async function renderMovimentacoes() {
+    if (estado.vista !== "movimentacoes") return;
+    const minha = ++geracaoMovs;
+    const prod = estado.movProd ? produtosComHistorico().find((p) => p.id === estado.movProd) : null;
+    if (estado.movProd && !prod) estado.movProd = "";
+    // Lista de produtos (lateral no computador, janela no celular)
+    $("#movProdLista").innerHTML = listaProdutosHTML(estado.movBusca);
+    if ($("#dlgProdutos").open) $("#dlgProdLista").innerHTML = listaProdutosHTML($("#dlgBuscaProd").value);
+    $("#escolherProdNome").textContent = prod ? prod.nome : "Todos os produtos";
+    $$("#movTipos .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.tipo === estado.movTipo));
+    $$("#movPeriodos button").forEach((b) => b.setAttribute("aria-selected", b.dataset.mper === estado.movPer));
+    $("#tMovSel").textContent = prod ? prod.nome : "Todos os produtos";
+    $("#movSaldo").innerHTML = prod ? (prod.saldo === null ? "Produto excluído do estoque" : `Saldo atual: <b class="num">${esc(nf.format(prod.saldo))} ${esc(prod.unidade)}</b>`) : "";
+
+    const lista = movsFiltradas();
+    // Resumo: com um produto, soma as quantidades; com todos, conta as movimentações (unidades diferentes não se somam)
+    const doTipo = (...cs) => lista.filter((m) => cs.includes(classeMov(m)));
+    const soma = (ms) => ms.reduce((s, m) => s + (Number(m.qtd) || 0), 0);
+    const valor = (ms) => (prod ? `${nf.format(soma(ms))} ${prod.unidade}` : `${ms.length}`);
+    const sub = prod ? "no período" : "movimentações";
+    $("#movResumo").innerHTML = estado.carregado ? [
+      ["Entradas", valor(doTipo("entrada", "cancelamento")), "ok"], ["Vendas", valor(doTipo("venda")), ""],
+      ["Saídas", valor(doTipo("saida")), ""], ["Perdas", valor(doTipo("perda")), "alerta"],
+    ].map(([r, v, c]) => `<div class="tile ${c}"><small>${r}</small><strong class="num">${esc(v)}</strong><em>${sub}</em></div>`).join("")
+      : `<div class="tile"><small>Carregando</small><strong><span class="esq"></span></strong></div>`;
+
+    const vazio = $("#movVazio");
+    vazio.hidden = !estado.carregado || lista.length > 0;
+    vazio.innerHTML = estado.movs.length
+      ? "<b>Nenhuma movimentação encontrada</b>Mude o tipo, o período ou o produto."
+      : "<b>Nada ainda</b>Entradas, vendas, saídas e perdas aparecem aqui assim que acontecerem.";
+    const mostrar = lista.slice(0, estado.movLimite);
+    $("#movMais").hidden = lista.length <= estado.movLimite;
+    const ids = [...new Set(mostrar.map((m) => m.por).filter(Boolean))];
+    let perfis = {};
+    if (user && ids.length) { try { perfis = await user.profiles(ids); } catch { perfis = {}; } }
+    if (minha !== geracaoMovs) return;
+    let diaAnt = "", html = "";
+    mostrar.forEach((m) => {
+      const dia = diaRotulo(m.em);
+      if (dia !== diaAnt) { html += `<li class="dia-sep" role="presentation">${esc(dia)}</li>`; diaAnt = dia; }
+      const c = classeMov(m), t = CLASSES[c];
+      const quem = (m.por && perfis[m.por] && perfis[m.por].name) || "";
+      const qtd = m.tipo === "ajuste" ? `= ${nf.format(m.saldoApos)}` : `${t.sinal}${nf.format(m.qtd)}`;
+      const titulo = prod ? `<div class="t">${esc(t.nome)}</div>` : `<button type="button" class="t" data-prod="${esc(m.itemId || "")}" aria-label="Ver o histórico de ${esc(m.itemNome)}">${esc(m.itemNome)}</button>`;
+      const detalhe = prod ? (m.motivo ? esc(m.motivo) : "") : esc(t.nome) + (m.motivo ? " · " + esc(m.motivo) : "");
+      html += `<li><span class="mv ${c}">${icone(t.icone)}<span class="sr">${esc(t.nome)}</span></span>
+        <div>${titulo}<div class="m">${detalhe ? detalhe + "<br>" : ""}${esc(hhmm(m.em))}${quem ? " · " + esc(quem) : ""} · saldo ${esc(nf.format(m.saldoApos))}</div></div>
+        <span class="q num">${esc(qtd)} ${esc(m.unidade || "")}</span></li>`;
+    });
+    $("#movLista").innerHTML = html;
+  }
+  function escolherProduto(id) {
+    estado.movProd = id || ""; estado.movLimite = 100;
+    if ($("#dlgProdutos").open) $("#dlgProdutos").close();
+    if (location.hash !== "#movimentacoes") location.hash = "movimentacoes"; else renderMovimentacoes();
+    const tit = $("#tMovSel"); if (tit && estado.vista === "movimentacoes") tit.closest("section").scrollIntoView({ block: "start", behavior: reduzMov() ? "auto" : "smooth" });
+  }
+  $("#movProdLista").addEventListener("click", (e) => { const b = e.target.closest("[data-prod]"); if (b) escolherProduto(b.dataset.prod); });
+  $("#dlgProdLista").addEventListener("click", (e) => { const b = e.target.closest("[data-prod]"); if (b) escolherProduto(b.dataset.prod); });
+  $("#movLista").addEventListener("click", (e) => { const b = e.target.closest("[data-prod]"); if (b && b.dataset.prod) escolherProduto(b.dataset.prod); });
+  // Do painel do Estoque e da janela do item para o histórico
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-ir-prod]"); if (!a) return;
+    e.preventDefault(); escolherProduto(a.dataset.irProd);
+  });
+  $("#btnHistItem").addEventListener("click", () => {
+    const id = itemEditando && itemEditando.id; fotoForm = lerForm(); $("#dlgItem").close(); escolherProduto(id);
+  });
+  $("#btnEscolherProd").addEventListener("click", () => {
+    $("#dlgBuscaProd").value = ""; $("#dlgProdLista").innerHTML = listaProdutosHTML("");
+    $("#dlgProdutos").showModal(); $("#dlgBuscaProd").focus();
+  });
+  $("#dlgBuscaProd").addEventListener("input", (e) => { $("#dlgProdLista").innerHTML = listaProdutosHTML(e.target.value); });
+  let tMB;
+  $("#movBuscaProd").addEventListener("input", (e) => { clearTimeout(tMB); tMB = setTimeout(() => { estado.movBusca = e.target.value; $("#movProdLista").innerHTML = listaProdutosHTML(estado.movBusca); }, 120); });
+  $("#movTipos").addEventListener("click", (e) => { const c = e.target.closest("[data-tipo]"); if (!c) return; estado.movTipo = c.dataset.tipo; estado.movLimite = 100; renderMovimentacoes(); });
+  $("#movPeriodos").addEventListener("click", (e) => { const b = e.target.closest("[data-mper]"); if (!b) return; estado.movPer = b.dataset.mper; estado.movLimite = 100; renderMovimentacoes(); });
+  $("#btnMovMais").addEventListener("click", () => { estado.movLimite += 100; renderMovimentacoes(); });
 
   /* ================= FATURAMENTO ================= */
   $$(".periodos button").forEach((b) => b.addEventListener("click", () => {
@@ -2100,6 +2329,18 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     catch { const el = $("#eqErro"); el.textContent = "Não deu para tirar o acesso. Tente de novo."; el.hidden = false; }
   });
 
+  $("#btnCsvMovs").addEventListener("click", async () => {
+    const lista = movsFiltradas();
+    const ids = [...new Set(lista.map((m) => m.por).filter(Boolean))];
+    let perfis = {}; if (user && ids.length) { try { perfis = await user.profiles(ids); } catch { perfis = {}; } }
+    const cab = ["Data", "Hora", "Produto", "Tipo", "Quantidade", "Unidade", "Saldo depois", "Motivo", "Quem"];
+    const linhas = lista.slice().reverse().map((m) => [new Date(m.em).toLocaleDateString("pt-BR"), hhmm(m.em), m.itemNome, CLASSES[classeMov(m)].nome,
+      Number(m.qtd) || 0, m.unidade || "", Number(m.saldoApos) || 0, m.motivo || "", (m.por && perfis[m.por] && perfis[m.por].name) || ""]);
+    const prod = estado.movProd ? produtosComHistorico().find((p) => p.id === estado.movProd) : null;
+    const nome = prod ? norm(prod.nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "todos";
+    baixar(`movimentacoes-bela-${nome}-${hojeArq()}.csv`, csv([cab, ...linhas]));
+  });
+
   /* ================= CONEXÃO ================= */
   async function iniciar() {
     renderEstoque();
@@ -2108,13 +2349,13 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       // Dentro do claude.ai: banco e pessoas do próprio Claude
       db = await window.claude.use("db");
       user = await window.claude.use("user");
-      window.claude.use("downloads").then((d) => { downloads = d; $("#btnCsvEstoque").hidden = !d; $("#btnCsvVendas").hidden = !d; }).catch(() => {});
+      window.claude.use("downloads").then((d) => { downloads = d; $("#btnCsvEstoque").hidden = !d; $("#btnCsvVendas").hidden = !d; $("#btnCsvMovs").hidden = !d; }).catch(() => {});
     } else {
       // Fora do Claude (celular, navegador): Firebase com login por e-mail e senha
       const servicos = await iniciarFirebase();
       if (!servicos) return;
       ({ db, user, downloads } = servicos); modoFirebase = true;
-      $("#btnCsvEstoque").hidden = false; $("#btnCsvVendas").hidden = false;
+      $("#btnCsvEstoque").hidden = false; $("#btnCsvVendas").hidden = false; $("#btnCsvMovs").hidden = false;
     }
     if (!db) {
       sinc("erro", "Banco indisponível");
@@ -2142,6 +2383,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       estado.itens = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       pronto(snap); renderEstoque();
       if (estado.vista === "vendas") renderPDV();
+      if (estado.vista === "movimentacoes") renderMovimentacoes();
     }, falha);
     db.collection("vendas").orderBy("em", "desc").limit(1000).onSnapshot((snap) => {
       estado.vendas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -2156,9 +2398,11 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       if ($("#dlgCat").open) renderCats();
       if ($("#dlgItem").open) preencherCats($("#fSecao").value, $("#fCat").value);
     }, falha);
-    db.collection("movimentos").orderBy("em", "desc").limit(60).onSnapshot((snap) => {
+    // Todas as movimentações recentes (até 3.000): o painel do Estoque mostra as primeiras, a área Movimentações mostra todas
+    db.collection("movimentos").orderBy("em", "desc").limit(3000).onSnapshot((snap) => {
       estado.movs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       pronto(snap); renderHistorico();
+      if (estado.vista === "movimentacoes") renderMovimentacoes();
     }, falha);
   }
   setInterval(() => { renderHistorico(); if (estado.vista === "faturamento" && grafIndice === null) renderFaturamento(); }, 60000);

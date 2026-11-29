@@ -54,6 +54,15 @@ O mesmo link se reorganiza sozinho:
 - Ao finalizar, cada produto sai do estoque e a saída aparece no histórico como "Venda #CÓDIGO".
 - **Cancelar venda** (na lista de vendas de hoje): a venda sai do faturamento e os produtos voltam ao estoque.
 
+### Movimentações
+- Todas as movimentações de todos os produtos, separadas por dia, com quem fez e o saldo depois.
+- Lista de produtos (ao lado no computador; no celular, no botão "Produto"). Tocando num produto, aparece o histórico completo dele, com o saldo atual e os totais de entradas, vendas, saídas e perdas.
+- Filtros por tipo (entradas, vendas, saídas, perdas, contagens) e por período (7 dias, 30 dias, tudo).
+- Vendas aparecem separadas das saídas comuns; venda cancelada conta como entrada.
+- Produtos excluídos continuam com o histórico guardado.
+- Atalhos: "Ver todas" no painel do Estoque, o nome do produto no painel e o botão "Histórico" na janela do item.
+- "Baixar planilha" gera as movimentações filtradas.
+
 ### Faturamento
 - Períodos: Hoje, Semana (segunda a domingo) e Mês.
 - Faturamento, número de vendas, ticket médio e lucro estimado (faturamento menos o custo cadastrado dos itens), com a comparação com o período anterior.
@@ -95,6 +104,7 @@ O código da venda (ex.: #9SGS) são os 4 últimos caracteres do `<id>`. A tela 
    node estoque/testes/teste-extras.js
    node estoque/testes/teste-firebase.js
    node estoque/testes/teste-publicado.js
+   node estoque/testes/teste-movimentacoes.js
    node estoque/testes/capturas.js
    ```
    O teste de vendas roda em computador, iPhone, Android, tablet e celular deitado.
