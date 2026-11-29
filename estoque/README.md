@@ -25,6 +25,7 @@ Para virar ícone na tela do celular: no iPhone (Safari), Compartilhar, **Adicio
 ## O que dá para fazer
 
 - Cadastrar itens com categoria, quantidade, unidade, estoque mínimo, validade, custo, preço e observações.
+- **Adicionar por lista:** cole ou digite vários produtos de uma vez, um por linha, como numa mensagem do WhatsApp (`Vaso cerâmica nº 14, 12,50, 25, 10` = nome, valor pago, valor de venda, quantidade). Aceita vírgula e espaço, ponto e vírgula ou traço entre os campos, unidade junto da quantidade (`5 kg`, `8 sacos`), rótulos (`pago 6`, `venda 12`, `qtd 8`, `mín 3`) e linhas de título terminadas em dois pontos (`Vasos:`) para a categoria. Antes de salvar, mostra o que vai ser novo, o que já existe (recebe a quantidade como entrada e o preço novo) e as linhas que não deu para entender.
 - Movimentar: **Entrada**, **Saída**, **Perda** (flor que murchou, vaso quebrado) e **Contagem** (corrige o número depois de contar a prateleira). Os botões **−** e **+** tiram ou põem 1 unidade.
 - Ver a situação de cada item: em estoque, baixo (chegou no mínimo) ou zerado, com um medidor que marca o ponto do mínimo.
 - Ver avisos de validade: "Vence em X dias" a partir de 7 dias antes, e "Vencido".
@@ -110,6 +111,7 @@ O código da venda (ex.: #9SGS) são os 4 últimos caracteres do `<id>`. A tela 
    node estoque/testes/teste-publicado.js
    node estoque/testes/teste-movimentacoes.js
    node estoque/testes/teste-avisos.js
+   node estoque/testes/teste-lista.js
    node estoque/testes/capturas.js
    ```
    O teste de vendas roda em computador, iPhone, Android, tablet e celular deitado.

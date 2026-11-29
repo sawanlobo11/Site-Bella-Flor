@@ -417,6 +417,19 @@ dialog[open]::backdrop { animation: aparece var(--dur-entra) var(--ease-entra); 
 .dlg-topo button { width: var(--alvo); height: var(--alvo); flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; padding: 0; }
 form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
 .dlg-txt { margin: 0; color: var(--texto); }
+.ls-exemplo { margin: 0; padding: var(--e-8) var(--e-12); background: var(--papel); border-radius: var(--r-8); font: inherit; font-size: var(--t-14); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--texto); }
+#lsTexto { min-height: 160px; line-height: 1.5; }
+.ls-prev { display: grid; gap: var(--e-8); }
+.ls-resumo { margin: 0; font-weight: 700; font-size: var(--t-14); }
+.ls-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linha); border-radius: var(--r-8); max-height: 280px; overflow-y: auto; }
+.ls-lista li { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--e-8); align-items: start; padding: var(--e-8) var(--e-12); border-top: 1px solid var(--linha); font-size: var(--t-14); }
+.ls-lista li:first-child { border-top: 0; }
+.ls-lista li b { overflow-wrap: anywhere; }
+.ls-lista li .item-sub { grid-column: 2; }
+.ls-lista li.cat { grid-template-columns: 1fr; background: var(--papel); font-weight: 700; color: var(--suave); }
+.pill.novo { background: var(--ok-fundo); color: var(--ok); }
+.pill.repor { background: var(--baixo-fundo); color: var(--baixo); }
+.pill.erro { background: var(--zerado-fundo); color: var(--zerado); }
 .notif { margin: 0; padding: var(--e-12); border: 1px solid var(--borda-campo); border-radius: var(--r-8); display: grid; gap: var(--e-8); min-width: 0; }
 .notif legend { padding: 0 var(--e-4); font-weight: 700; font-size: var(--t-14); color: var(--texto); }
 .notif p { margin: 0; }
@@ -621,6 +634,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
 </script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -668,6 +682,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       <div><h1 id="tEstoque" tabindex="-1">Estoque</h1><p>Itens físicos e orgânicos da loja.</p></div>
       <div class="cabeca-acoes">
         <button class="btn btn-linha" id="btnCsvEstoque" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar planilha</button>
+        <button class="btn btn-linha" id="btnLista" type="button"><svg class="ico" aria-hidden="true"><use href="#i-lista"/></svg>Adicionar por lista</button>
         <button class="btn btn-ouro fab" id="btnNovo" type="button"><svg class="ico" aria-hidden="true"><use href="#i-mais"/></svg>Novo item</button>
       </div>
     </div>
@@ -899,6 +914,33 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       <button type="button" class="btn btn-linha" id="btnHistItem" hidden><svg class="ico" aria-hidden="true"><use href="#i-historico"/></svg>Histórico</button>
       <button type="button" class="btn btn-linha" data-fechar>Cancelar</button>
       <button type="submit" class="btn btn-rosa" id="btnSalvarItem">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgLista" aria-labelledby="dlgListaTit">
+  <div class="dlg-topo"><h2 id="dlgListaTit">Adicionar por lista</h2><button type="button" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form class="dlg" id="formLista" novalidate>
+    <p class="dlg-txt item-sub">Um produto por linha, como numa mensagem do WhatsApp: <b>nome, valor pago, valor de venda, quantidade</b>. Separe com vírgula e espaço, ponto e vírgula ou traço. Produto que já existe recebe a quantidade como entrada.</p>
+    <pre class="ls-exemplo" aria-label="Exemplo">Vasos:
+Vaso cerâmica nº 14, 12,50, 25, 10
+Vaso plástico 20cm; 3; 7,90; 30
+Adubo:
+Adubo NPK 10-10-10 - 18,50 - 25 - 5 kg</pre>
+    <p class="dlg-txt item-sub">Uma linha terminada em dois pontos (Vasos:) escolhe a categoria das linhas de baixo. Também vale escrever "pago 8", "venda 15", "qtd 4" e "mín 2".</p>
+    <div class="campos">
+      <div class="campo"><label for="lsSecao">Seção</label><select id="lsSecao"><option value="fisicos">Físicos</option><option value="organicos">Orgânicos</option></select></div>
+      <div class="campo"><label for="lsCat">Categoria</label><select id="lsCat"></select></div>
+      <div class="campo cheio"><label for="lsTexto">Lista<span class="obrig" aria-hidden="true">*</span></label><textarea id="lsTexto" rows="7" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Cole ou digite aqui"></textarea></div>
+    </div>
+    <div class="ls-prev" id="lsPrevBloco" hidden>
+      <p class="ls-resumo" id="lsResumo" role="status"></p>
+      <ul class="ls-lista" id="lsPrev"></ul>
+    </div>
+    <p class="erro-msg" id="lsErro" role="alert" hidden></p>
+    <div class="dlg-rodape">
+      <button type="button" class="btn btn-linha" data-fechar>Cancelar</button>
+      <button type="submit" class="btn btn-rosa" id="btnSalvarLista" disabled>Cadastrar</button>
     </div>
   </form>
 </dialog>
@@ -1272,7 +1314,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
 
   function aplicarPermissao() {
     const pode = estado.podeEscrever;
-    $("#btnNovo").hidden = !pode; $("#btnAvulso").hidden = !pode;
+    $("#btnNovo").hidden = !pode; $("#btnAvulso").hidden = !pode; $("#btnLista").hidden = !pode;
     $("#avisoLeitura").hidden = pode || !estado.carregado;
     renderEstoque();
     if (estado.vista === "vendas") renderPDV();
@@ -1412,6 +1454,163 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     try { await db.collection("itens").doc(itemExcluir.id).delete(); toast("Item excluído"); }
     catch (err) { toast(erroEscrita(err)); }
     $("#dlgExcluir").close();
+  });
+
+  /* ---------- Adicionar por lista (texto como mensagem do WhatsApp) ---------- */
+  const UNIDADES_TXT = [
+    [/^(un|und|unid|unidades?|pcs?|p[cç]s|pe[cç]as?)$/, "un"], [/^(kg|kgs|quilos?|kilos?)$/, "kg"], [/^(g|gr|gramas?)$/, "g"],
+    [/^(l|lt|lts|litros?)$/, "L"], [/^(sacos?|sc)$/, "saco"], [/^(pct|pcts|pacotes?)$/, "pct"], [/^(cx|cxs|caixas?)$/, "cx"],
+    [/^(hastes?)$/, "haste"], [/^(ma[cç]os?)$/, "maço"], [/^(dz|duzias?|dúzias?)$/, "dz"], [/^(vasos?)$/, "vaso"], [/^(bandejas?)$/, "bandeja"],
+  ];
+  const unidadeTxt = (u) => { const t = norm(u).replace(/\.$/, ""); const a = UNIDADES_TXT.find(([r]) => r.test(t)); return a ? a[1] : null; };
+  // Um pedaço da linha: número (com R$, unidade ou rótulo) ou texto
+  function lerPedaco(p) {
+    let t = p.trim().replace(/^[*_~]+|[*_~]+$/g, "").trim();
+    let rotulo = null;
+    const r = norm(t).match(/^(valor pago|pago|paguei|custo|custou|compra|comprado|valor de venda|valor vendido|vendo|vende|venda|vendido|preco|valor|quantidade|qtd\.? estoque|qtd|qtde|quant|estoque|tem|minimo|min)\b\.?\s*:?\s*/);
+    if (r) {
+      const k = r[1];
+      rotulo = /pago|paguei|custo|custou|compra/.test(k) ? "custo" : /vend|preco|valor/.test(k) ? "preco" : /min/.test(k) ? "minimo" : "qtd";
+      t = t.slice(r[0].length).trim();
+    }
+    const m = t.replace(/^R\$\s*/i, "").match(/^(\d[\d.,]*)\s*([a-zA-ZçÇáéíóúâêôãõÁÉÍÓÚ.]*)$/);
+    if (m) {
+      const n = num(m[1]), un = m[2] ? unidadeTxt(m[2]) : null;
+      if (n !== null && (!m[2] || un)) return { n, un, rotulo: rotulo || (un ? "qtd" : null) };
+    }
+    return rotulo && !t ? { n: null, rotulo } : { texto: t, rotulo };
+  }
+  const cabecalhoLista = (s) => /produto|nome/.test(norm(s)) && !/\d/.test(s);
+  function lerLista(texto, secaoPadrao, catPadrao) {
+    const linhas = [], vistos = new Set();
+    let secao = secaoPadrao, cat = catPadrao;
+    const porNome = new Map(estado.itens.map((i) => [norm(i.nome).trim(), i]));
+    String(texto || "").split(/\r?\n/).forEach((bruta, i) => {
+      let s = bruta.replace(/^\s*(?:[-•*·▪>]+|\d{1,3}[.)])\s+/, "").trim();
+      if (!s || cabecalhoLista(s)) return;
+      const titulo = s.replace(/[*_~]/g, "").match(/^([^\d:]{2,40}):$/);
+      if (titulo) {
+        const nome = titulo[1].trim(), n = norm(nome);
+        if (n === "fisicos" || n === "organicos") { secao = n; cat = ""; linhas.push({ tipo: "cat", texto: SECOES[n] }); return; }
+        const achou = ["fisicos", "organicos"].map((sec) => [sec, (estado.categorias[sec] || []).find((c) => norm(c) === n)]).find(([, c]) => c);
+        if (achou) { secao = achou[0]; cat = achou[1]; linhas.push({ tipo: "cat", texto: `${SECOES[secao]}, ${cat}` }); }
+        else { cat = nome; linhas.push({ tipo: "cat", texto: `${SECOES[secao]}, ${cat} (categoria nova)`, nova: { secao, cat } }); }
+        return;
+      }
+      const partes = s.split(/\s*[;|\t]\s*|,\s+|\s+[-\u2013\u2014]\s+|\s*\/\s+/).map(lerPedaco).filter((p) => p.texto || p.n !== null || p.rotulo);
+      const base = { linha: i + 1, original: bruta.trim() };
+      if (!partes.length || !partes[0].texto) return linhas.push({ ...base, tipo: "erro", msg: "Comece a linha pelo nome do produto." });
+      const nome = partes[0].texto.replace(/[*_~]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+      const it = { nome, custo: null, preco: null, qtd: null, minimo: null, unidade: null };
+      const ordem = ["custo", "preco", "qtd", "minimo"];
+      const sobra = [];
+      for (const p of partes.slice(1)) {
+        if (p.texto) { sobra.push(p.texto); continue; }
+        if (p.n === null) continue;
+        let campo = p.rotulo && it[p.rotulo] === null ? p.rotulo : ordem.find((c) => it[c] === null);
+        if (!campo) { sobra.push(String(p.n)); continue; }
+        it[campo] = p.n; if (p.un) it.unidade = p.un;
+      }
+      if (sobra.length) return linhas.push({ ...base, tipo: "erro", nome, msg: `Não entendi "${sobra.join(", ")}". Use números para os valores e a quantidade.` });
+      if ([it.custo, it.preco, it.qtd, it.minimo].some((v) => v !== null && v < 0)) return linhas.push({ ...base, tipo: "erro", nome, msg: "Valores e quantidade não podem ser negativos." });
+      const chave = norm(nome).trim();
+      if (vistos.has(chave)) return linhas.push({ ...base, tipo: "erro", nome, msg: "Produto repetido na lista. Junte numa linha só." });
+      vistos.add(chave);
+      const existe = porNome.get(chave);
+      linhas.push({ ...base, ...it, tipo: existe ? "repor" : "novo", item: existe || null, secao, categoria: cat });
+    });
+    return linhas;
+  }
+  const descreverLinha = (l) => {
+    const un = l.unidade || (l.item && l.item.unidade) || $("#fUn").options[0].value;
+    const partes = [];
+    if (l.tipo === "repor") partes.push(l.qtd ? `entrada de ${nf.format(l.qtd)} ${un} (fica ${nf.format((Number(l.item.quantidade) || 0) + l.qtd)})` : "sem quantidade");
+    else partes.push(`${nf.format(l.qtd || 0)} ${l.unidade || "un"}`);
+    if (l.custo !== null) partes.push(`pago ${brl.format(l.custo)}`);
+    if (l.preco !== null) partes.push(`venda ${brl.format(l.preco)}`);
+    if (l.minimo !== null) partes.push(`mínimo ${nf.format(l.minimo)}`);
+    if (l.tipo === "novo") partes.push(l.categoria ? `${SECOES[l.secao]}, ${l.categoria}` : SECOES[l.secao]);
+    return partes.join(" · ");
+  };
+  let linhasLista = [];
+  function previaLista() {
+    linhasLista = lerLista($("#lsTexto").value, $("#lsSecao").value, $("#lsCat").value);
+    const validas = linhasLista.filter((l) => l.tipo === "novo" || l.tipo === "repor");
+    const novos = validas.filter((l) => l.tipo === "novo").length, repor = validas.length - novos;
+    const erros = linhasLista.filter((l) => l.tipo === "erro").length;
+    $("#lsPrevBloco").hidden = !linhasLista.length;
+    $("#lsResumo").textContent = [novos && `${novos} ${novos === 1 ? "novo" : "novos"}`, repor && `${repor} já ${repor === 1 ? "existe" : "existem"} (entrada)`, erros && `${erros} ${erros === 1 ? "linha" : "linhas"} com problema, fica${erros === 1 ? "" : "m"} de fora`].filter(Boolean).join(", ");
+    $("#lsPrev").innerHTML = linhasLista.map((l) => l.tipo === "cat" ? `<li class="cat">${esc(l.texto)}</li>`
+      : l.tipo === "erro" ? `<li><span class="pill erro">Linha ${l.linha}</span><b>${esc(l.nome || l.original)}</b><span class="item-sub">${esc(l.msg)}</span></li>`
+      : `<li><span class="pill ${l.tipo}">${l.tipo === "novo" ? "Novo" : "Já existe"}</span><b>${esc(l.nome)}</b><span class="item-sub">${esc(descreverLinha(l))}</span></li>`).join("");
+    const b = $("#btnSalvarLista");
+    b.disabled = !validas.length;
+    b.textContent = validas.length ? `Cadastrar ${validas.length} ${validas.length === 1 ? "item" : "itens"}` : "Cadastrar";
+  }
+  function preencherCatsLista(secao, atual) {
+    const cats = estado.categorias[secao] || [];
+    $("#lsCat").innerHTML = `<option value="">Sem categoria</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    $("#lsCat").value = cats.includes(atual) ? atual : "";
+  }
+  $("#btnLista").addEventListener("click", () => {
+    if (!estado.podeEscrever) return;
+    $("#lsSecao").value = estado.secao;
+    preencherCatsLista(estado.secao, estado.categoria !== "todas" ? estado.categoria : "");
+    $("#lsErro").hidden = true;
+    previaLista();
+    $("#dlgLista").showModal();
+    $("#lsTexto").focus();
+  });
+  $("#lsSecao").addEventListener("change", (e) => { preencherCatsLista(e.target.value); previaLista(); });
+  $("#lsCat").addEventListener("change", previaLista);
+  let tLista;
+  $("#lsTexto").addEventListener("input", () => { clearTimeout(tLista); tLista = setTimeout(previaLista, 150); });
+  $("#formLista").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    previaLista();
+    const validas = linhasLista.filter((l) => l.tipo === "novo" || l.tipo === "repor");
+    if (!validas.length) return;
+    const btn = $("#btnSalvarLista"), erro = $("#lsErro"); erro.hidden = true; btn.disabled = true;
+    const feitas = new Set();
+    try {
+      // Categorias novas primeiro
+      const novasCats = linhasLista.filter((l) => l.nova);
+      if (novasCats.length) {
+        const cats = { fisicos: [...(estado.categorias.fisicos || [])], organicos: [...(estado.categorias.organicos || [])] };
+        novasCats.forEach(({ nova }) => { if (!cats[nova.secao].some((c) => norm(c) === norm(nova.cat))) cats[nova.secao].push(nova.cat); });
+        await db.doc("config/categorias").set(cats);
+      }
+      for (const [n, l] of validas.entries()) {
+        btn.textContent = `Salvando ${n + 1} de ${validas.length}…`;
+        const agora = new Date().toISOString();
+        if (l.tipo === "novo") {
+          const qtd = l.qtd || 0, unidade = l.unidade || "un";
+          const ref = db.collection("itens").doc();
+          await ref.set({ nome: l.nome, secao: l.secao, categoria: l.categoria || "", unidade, minimo: l.minimo ?? 0, validade: "",
+            custo: l.custo, preco: l.preco, obs: "", quantidade: qtd, criadoEm: agora, atualizadoEm: agora, atualizadoPor: meuId });
+          if (qtd > 0) await registrarMov({ id: ref.id, nome: l.nome, unidade }, "entrada", qtd, qtd, "Cadastro por lista");
+        } else {
+          const mud = {};
+          if (l.custo !== null) mud.custo = l.custo;
+          if (l.preco !== null) mud.preco = l.preco;
+          if (l.minimo !== null) mud.minimo = l.minimo;
+          if (Object.keys(mud).length) await db.collection("itens").doc(l.item.id).update({ ...mud, atualizadoEm: agora, atualizadoPor: meuId });
+          if (l.qtd > 0) {
+            const r = await movimentar(l.item.id, "entrada", l.qtd, "Entrada por lista");
+            if (!r.ok) throw Object.assign(new Error(r.msg || "falhou"), { code: "estoque" });
+          }
+        }
+        feitas.add(l.linha);
+      }
+      $("#lsTexto").value = "";
+      $("#dlgLista").close();
+      toast(`${validas.length} ${validas.length === 1 ? "item salvo" : "itens salvos"} no estoque`);
+    } catch (err) {
+      // Tira da caixa o que já foi salvo, para não salvar duas vezes
+      if (feitas.size) $("#lsTexto").value = $("#lsTexto").value.split(/\r?\n/).filter((_, i) => !feitas.has(i + 1)).join("\n");
+      erro.textContent = (feitas.size ? `${feitas.size} ${feitas.size === 1 ? "item foi salvo" : "itens foram salvos"}. Os que sobraram na caixa não foram. ` : "") + erroEscrita(err);
+      erro.hidden = false;
+    } finally { previaLista(); }
   });
 
   /* ---------- Movimentações ---------- */

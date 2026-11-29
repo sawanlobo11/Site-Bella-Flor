@@ -18,7 +18,7 @@ Sistemas da Floricultura Bela (floricultura e paisagismo, Teixeira de Freitas, B
 ## Regras
 
 - Siga `docs/identidade-visual.md` em qualquer tela nova.
-- Antes de publicar, rode `teste-local.js`, `teste-vendas.js`, `teste-extras.js`, `teste-firebase.js`, `teste-publicado.js`, `teste-movimentacoes.js` e `teste-avisos.js` em `estoque/testes/` (banco falso; não mexem nos dados reais) e confira as telas com `capturas.js`.
+- Antes de publicar, rode `teste-local.js`, `teste-vendas.js`, `teste-extras.js`, `teste-firebase.js`, `teste-publicado.js`, `teste-movimentacoes.js`, `teste-avisos.js` e `teste-lista.js` em `estoque/testes/` (banco falso; não mexem nos dados reais) e confira as telas com `capturas.js`.
 - O CSS do estoque é feito a partir do celular (cortes em 768 e 1024px). Campos de número são texto com `inputmode="decimal"` e passam pela função `num()`, que aceita vírgula.
 - Cada `id` do HTML precisa ser único: as quatro abas ficam na mesma página.
 - Dados de exemplo nunca entram no banco real do estoque. Só cadastre o que o dono passar.
