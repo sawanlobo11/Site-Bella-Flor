@@ -20,6 +20,8 @@ const firebaseFalso = `
   window.claude.use('db').then((d) => { window.__db = d; });
   delete window.claude;
   window.BELA_FIREBASE = { apiKey: 'teste', projectId: 'bela-teste' };
+  // Como o Firebase real com memória no aparelho: listas vazias chegam só como cópia local, sem confirmação depois
+  window.__soCache = true;
   (() => {
     const contas = {}, ouvintes = []; let atual = null;
     const avisa = () => ouvintes.forEach((f) => f(atual));
@@ -71,6 +73,10 @@ const TESTE = path.join(__dirname, '..', '_teste-firebase.html');
   confere(!(await p.isVisible('#telaEntrada')), 'depois de configurar, o sistema não abriu');
   confere(await p.isVisible('#btnConta'), 'botão da conta não apareceu');
   confere((await p.textContent('#chips')).includes('Cachepôs'), 'categorias físicas não foram criadas');
+  // O carregamento precisa terminar mesmo com o banco vazio e só a cópia do aparelho
+  await p.waitForTimeout(600);
+  const carga = await p.evaluate(() => ({ sinc: document.querySelector('#sincTxt').textContent, esqueleto: !document.querySelector('#listaEsq').hidden, vazio: document.querySelector('#vazio').textContent }));
+  confere(carga.sinc === 'Sincronizado' && !carga.esqueleto && carga.vazio.includes('Nenhum item'), 'carregamento não terminou com o banco vazio: ' + JSON.stringify(carga));
 
   // 3. Dono libera a funcionária
   await p.tap('#btnConta'); await p.waitForTimeout(150);

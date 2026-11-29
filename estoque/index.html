@@ -952,7 +952,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     itens: [], movs: [], vendas: [], categorias: { fisicos: [], organicos: [] },
     periodo: "dia", vBusca: "", carregado: false, podeEscrever: true,
   };
-  let db = null, user = null, meuId = null, downloads = null;
+  let db = null, user = null, meuId = null, downloads = null, modoFirebase = false;
   let itemEditando = null, itemMov = null, itemExcluir = null, primeiraEntrada = false;
 
   /* ================= Situação dos itens ================= */
@@ -2113,7 +2113,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       // Fora do Claude (celular, navegador): Firebase com login por e-mail e senha
       const servicos = await iniciarFirebase();
       if (!servicos) return;
-      ({ db, user, downloads } = servicos);
+      ({ db, user, downloads } = servicos); modoFirebase = true;
       $("#btnCsvEstoque").hidden = false; $("#btnCsvVendas").hidden = false;
     }
     if (!db) {
@@ -2132,10 +2132,12 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       const v = $("#vazio"); v.hidden = false; v.innerHTML = "<b>O sistema está demorando para carregar</b>Confira a internet. A página continua tentando sozinha.";
     }, 10000);
     const pronto = (snap) => {
-      if (snap.metadata && snap.metadata.fromCache) return;
+      // No Claude, espera a confirmação do servidor. No Firebase, a cópia do aparelho já vale: listas vazias
+      // ou sem mudança não recebem confirmação depois, e as novidades chegam sozinhas quando houver.
+      if (snap.metadata && snap.metadata.fromCache && !modoFirebase) return;
       if (pendentes > 0 && --pendentes === 0) { estado.carregado = true; clearTimeout(timer); sinc("ok", "Sincronizado"); aplicarPermissao(); mostrarVista(); }
     };
-    const falha = (e) => { clearTimeout(timer); sinc("erro", e && e.code === "revoked" ? "Acesso encerrado" : "Erro de conexão"); };
+    const falha = (e) => { clearTimeout(timer); sinc("erro", e && e.code === "revoked" ? "Acesso encerrado" : e && e.code === "permission-denied" ? "Sem permissão no banco" : "Erro de conexão"); };
     db.collection("itens").onSnapshot((snap) => {
       estado.itens = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       pronto(snap); renderEstoque();

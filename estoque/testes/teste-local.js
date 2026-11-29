@@ -20,7 +20,7 @@ window.claude = { use: async (n) => {
   if (window.__dbFalso) return window.__dbFalso;
   const store = {}; const subs = [];
   const notify = () => subs.forEach(f => f());
-  const snapDoc = (p) => ({ id: p.split('/').pop(), exists: p in store, data: () => store[p], metadata: {fromCache:false} });
+  const snapDoc = (p) => ({ id: p.split('/').pop(), exists: p in store, data: () => store[p], metadata: {fromCache: !!window.__soCache} });
   const docRef = (p) => ({ id: p.split('/').pop(), path: p,
     get: async () => snapDoc(p),
     set: async (d) => { store[p] = JSON.parse(JSON.stringify(d)); notify(); },
@@ -33,7 +33,7 @@ window.claude = { use: async (n) => {
     orderBy: (f, dir) => coll(c, [f, dir], lim), limit: (n) => coll(c, ord, n),
     onSnapshot: (fn) => { const f = () => { let docs = Object.keys(store).filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map(snapDoc);
       if (ord) docs.sort((a, b) => (a.data()[ord[0]] > b.data()[ord[0]] ? 1 : -1) * (ord[1] === 'desc' ? -1 : 1));
-      if (lim) docs = docs.slice(0, lim); fn({ docs, size: docs.length, empty: !docs.length, metadata: {fromCache:false} }); };
+      if (lim) docs = docs.slice(0, lim); fn({ docs, size: docs.length, empty: !docs.length, metadata: {fromCache: !!window.__soCache} }); };
       subs.push(f); setTimeout(f, 50); return () => {}; } });
   return (window.__dbFalso = { doc: docRef, collection: (c) => coll(c) });
 }};`;
