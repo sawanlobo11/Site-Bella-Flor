@@ -64,3 +64,19 @@ Pronto. A cada atualização, o GitHub publica sozinho:
 - Com login, só entram o dono e os e-mails liberados em **Equipe**. Qualquer outra pessoa que criar senha vê a tela "Acesso ainda não liberado".
 - Só o dono libera e tira acesso.
 - O histórico mostra quem fez cada movimentação e cada venda.
+
+## 7. Endereço sem o nome do dono (Firebase Hosting)
+
+Endereços finais: **https://floricultura-bela.web.app/** (site da loja) e **https://floricultura-bela.web.app/estoque/** (sistema). O login já funciona nesse domínio sem configuração extra.
+
+A publicação automática já está pronta no repositório (`firebase.json`, `.firebaserc` e a etapa `firebase` em `.github/workflows/publicar.yml`). Falta só dar ao GitHub uma chave para publicar no Firebase, uma vez, num computador:
+
+1. No terminal, dentro da pasta do repositório: `npx firebase-tools login` e entre com a conta Google do projeto.
+2. `npx firebase-tools init hosting:github`
+   - Repositório: `sawanlobo11/Site-Bella-Flor`.
+   - "Set up the workflow to run a build script before every deploy?": **No**.
+   - "Set up automatic deployment to your site's live channel when a PR is merged?": **No**.
+   - Se perguntar sobre sobrescrever `firebase.json`, responda **No**.
+   Isso cria a chave e salva o segredo `FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA` no GitHub.
+3. Se o comando criar arquivos novos em `.github/workflows/` (como `firebase-hosting-*.yml`), apague esses arquivos: a publicação já está em `publicar.yml`.
+4. Faça qualquer atualização no repositório (ou rode a publicação manualmente em Actions, "Publicar no GitHub Pages", "Run workflow"). A etapa `firebase` publica sozinha.

@@ -32,6 +32,28 @@ jobs:
         with:
           path: _site
 
+  # Endereço sem o nome do dono: https://floricultura-bela.web.app/ e /estoque/
+  # Só roda depois que a chave FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA for
+  # cadastrada nos segredos do repositório (veja estoque/firebase/COMO-CONFIGURAR.md).
+  firebase:
+    runs-on: ubuntu-latest
+    env:
+      CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.CHAVE != ''
+      - name: Montar a pasta publicada
+        if: env.CHAVE != ''
+        run: python3 scripts/montar-site.py _site
+      - name: Publicar no Firebase Hosting
+        if: env.CHAVE != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA }}
+          channelId: live
+          projectId: floricultura-bela
+
   publicar:
     needs: montar
     runs-on: ubuntu-latest
