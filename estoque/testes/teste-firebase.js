@@ -39,6 +39,7 @@ const firebaseFalso = `
       async sendPasswordResetEmail() {},
     };
     window.__auth = auth;
+    window.__semTetoLimit = true; // o Firebase de verdade aceita limit acima de 1.000
     const app = { auth: () => auth, firestore: () => Object.assign({}, window.__db, { enablePersistence: async () => {} }) };
     window.firebase = { apps: [], initializeApp() { this.apps.push(app); return app; }, app() { return app; } };
   })();`;

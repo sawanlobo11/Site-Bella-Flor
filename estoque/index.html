@@ -2398,8 +2398,9 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       if ($("#dlgCat").open) renderCats();
       if ($("#dlgItem").open) preencherCats($("#fSecao").value, $("#fCat").value);
     }, falha);
-    // Todas as movimentações recentes (até 3.000): o painel do Estoque mostra as primeiras, a área Movimentações mostra todas
-    db.collection("movimentos").orderBy("em", "desc").limit(3000).onSnapshot((snap) => {
+    // Movimentações recentes: o painel do Estoque mostra as primeiras, a área Movimentações mostra todas.
+    // O banco do Claude aceita no máximo 1.000 por consulta; o Firebase aceita mais.
+    db.collection("movimentos").orderBy("em", "desc").limit(modoFirebase ? 3000 : 1000).onSnapshot((snap) => {
       estado.movs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       pronto(snap); renderHistorico();
       if (estado.vista === "movimentacoes") renderMovimentacoes();

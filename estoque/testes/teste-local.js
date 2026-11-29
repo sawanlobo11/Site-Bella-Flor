@@ -30,7 +30,7 @@ window.claude = { use: async (n) => {
   const coll = (c, ord, lim) => ({ path: c,
     doc: (id) => docRef(c + '/' + (id || Math.random().toString(36).slice(2))),
     add: async (d) => { const r = docRef(c + '/' + Math.random().toString(36).slice(2)); await r.set(d); return r; },
-    orderBy: (f, dir) => coll(c, [f, dir], lim), limit: (n) => coll(c, ord, n),
+    orderBy: (f, dir) => coll(c, [f, dir], lim), limit: (n) => { if (!window.__semTetoLimit && !(n >= 1 && n <= 1000)) throw Object.assign(new Error("limit deve ser de 1 a 1000"), { code: "invalid_argument" }); return coll(c, ord, n); },
     onSnapshot: (fn) => { const f = () => { let docs = Object.keys(store).filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map(snapDoc);
       if (ord) docs.sort((a, b) => (a.data()[ord[0]] > b.data()[ord[0]] ? 1 : -1) * (ord[1] === 'desc' ? -1 : 1));
       if (lim) docs = docs.slice(0, lim); fn({ docs, size: docs.length, empty: !docs.length, metadata: {fromCache: !!window.__soCache} }); };
