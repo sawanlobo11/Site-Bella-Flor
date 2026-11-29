@@ -77,6 +77,9 @@ body { overflow-x: hidden; overflow-x: clip; margin: 0; background: var(--papel)
   padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); -webkit-font-smoothing: antialiased; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: var(--z-toast); background: var(--noite); }
 body.travado { overflow: hidden; }
+/* (a classe "trancado" é colocada pelo pequeno script logo depois deste CSS) Fora do Claude, o painel fica escondido desde o primeiro instante e só aparece depois do login confirmado */
+html.trancado body { background: var(--noite); overflow: hidden; }
+html.trancado .pular, html.trancado .topo, html.trancado main, html.trancado .ir-venda, html.trancado .veu { visibility: hidden !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
@@ -567,6 +570,10 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   *, *::before, *::after { animation: none !important; transition: none !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 }
 </style>
+<script>
+  // Fora do Claude (celular, navegador), tranca a tela antes de qualquer coisa aparecer: o painel só abre depois do login
+  if (!(window.claude && window.claude.use)) document.documentElement.classList.add("trancado");
+</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -1996,6 +2003,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   }
 
   async function iniciarFirebase() {
+    telaEntrada(`<h1>Abrindo o sistema</h1><p>Conferindo o seu acesso…</p>`);
     const naoConfigurado = () => { sinc("erro", "Sistema não configurado"); telaEntrada(`<h1>Quase pronto</h1><p>Falta ligar o sistema ao banco de dados da loja (Firebase). Peça ao Claude para terminar a configuração.</p>`); return null; };
     if (!window.BELA_FIREBASE) { try { await carregarScript("firebase-config.js"); } catch { return naoConfigurado(); } }
     const cfg = window.BELA_FIREBASE;
@@ -2019,6 +2027,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
         try { liberado = await verificarAcesso(u); } catch { telaEntrada(`<h1>Sem conexão</h1><p>Não foi possível conferir o seu acesso. Confira a internet.</p><button type="button" class="btn btn-rosa btn-bloco" onclick="location.reload()">Tentar de novo</button>`); }
         if (!liberado) return;
         entrou = true;
+        document.documentElement.classList.remove("trancado");
         fecharEntrada();
         const email = String(u.email || "").toLowerCase();
         const eq = souDono ? null : await fbDb.doc("equipe/" + email).get().catch(() => null);
