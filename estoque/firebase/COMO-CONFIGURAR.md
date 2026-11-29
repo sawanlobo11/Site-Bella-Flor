@@ -85,6 +85,8 @@ A publicação automática já está pronta no repositório (`firebase.json`, `.
 
 Avisa no celular, mesmo com o sistema fechado, quando sai uma venda e quando um item chega no mínimo ou acaba. Funciona no Android (Chrome) e no iPhone (iOS 16.4 ou mais novo, com o sistema na Tela de Início). Só na versão do Firebase.
 
+**Situação: adiado.** O botão está escondido (`NOTIF_ATIVAS = false` no `estoque/index.html`). O Google pediu pré-pagamento de R$ 200 para ativar o Blaze; uma alternativa grátis é o app ntfy.
+
 O código já está pronto (`functions/`, `estoque/firebase-messaging-sw.js` e `.github/workflows/funcoes.yml`). Para ligar, uma vez só:
 
 1. **Plano Blaze.** No Firebase (console.firebase.google.com), projeto floricultura-bela, menu da esquerda embaixo, **Spark, Fazer upgrade**, escolha **Blaze** e cadastre o cartão. O Google cobra só o que passar da cota gratuita; com o movimento da loja, a conta deve ficar em R$ 0.

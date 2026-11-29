@@ -2332,7 +2332,10 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
     $("#btnNotif").textContent = notifLigada ? "Desligar notificações" : "Ligar notificações";
     $("#btnNotif").className = "btn btn-bloco " + (notifLigada ? "btn-linha" : "btn-rosa");
   }
+  // Desligado até o dono decidir como enviar (plano Blaze ou outro meio). Para ligar: true.
+  const NOTIF_ATIVAS = false;
   async function configurarNotificacoes(u, email) {
+    if (!NOTIF_ATIVAS && !window.__testeAvisos) return;
     $("#notifBloco").hidden = false;
     const btn = $("#btnNotif"), vendas = $("#notifVendas"), baixo = $("#notifBaixo");
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);

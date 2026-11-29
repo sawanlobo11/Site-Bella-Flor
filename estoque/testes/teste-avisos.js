@@ -55,7 +55,7 @@ const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
   const b = await chromium.launch(); const erros = [];
   for (const [nome, ap, suporta] of [['android', { ...devices['Pixel 7'] }, true], ['iphone', devices['iPhone 13'], false]]) {
     const ctx = await b.newContext({ ...ap, deviceScaleFactor: 1 });
-    await ctx.addInitScript(mock + firebaseFalso + (suporta ? celularFalso : 'delete window.PushManager;'));
+    await ctx.addInitScript('window.__testeAvisos = true;' + mock + firebaseFalso + (suporta ? celularFalso : 'delete window.PushManager;'));
     await ctx.route('https://bela.teste/**', (r) => r.request().url().endsWith('/estoque/') ? r.fulfill({ contentType: 'text/html', body: html }) : r.fulfill({ status: 404, body: '' }));
     const p = await ctx.newPage();
     p.on('pageerror', (e) => erros.push(nome + ': ' + e.message));
