@@ -15,7 +15,7 @@ O estoque é separado em duas seções:
 
 O mesmo arquivo (`index.html`) funciona de dois jeitos:
 
-- **No celular ou navegador, sem conta do Claude (principal):** https://sawanlobo11.github.io/Site-Bella-Flor/estoque/
+- **No celular ou navegador, sem conta do Claude (principal):** https://floricultura-bela.web.app/estoque/
   Login por e-mail e senha, dados no Firebase. O dono libera cada funcionário em **Minha conta**, **Equipe**. Configuração inicial em [`firebase/COMO-CONFIGURAR.md`](firebase/COMO-CONFIGURAR.md).
 - **Dentro do claude.ai:** https://claude.ai/artifact/DH811DcYxuoDPiueBXgVyi
   Usa o banco do próprio Claude e pede conta do Claude. Os dados das duas versões são separados.
