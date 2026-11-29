@@ -1,0 +1,11 @@
+{
+  "name": "bela-avisos",
+  "description": "Notificações de venda e estoque baixo da Floricultura Bela",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

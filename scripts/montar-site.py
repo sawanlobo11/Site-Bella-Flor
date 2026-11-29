@@ -45,7 +45,7 @@ def main() -> None:
     destino.mkdir()
     origem = RAIZ / "estoque"
     (destino / "index.html").write_text(emoldurar((origem / "index.html").read_text(encoding="utf-8")), encoding="utf-8")
-    for nome in ("firebase-config.js", "manifest.webmanifest"):
+    for nome in ("firebase-config.js", "firebase-messaging-sw.js", "manifest.webmanifest"):
         shutil.copy2(origem / nome, destino / nome)
     shutil.copytree(origem / "img", destino / "img")
     (SAIDA / ".nojekyll").touch()

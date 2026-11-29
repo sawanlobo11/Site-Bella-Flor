@@ -51,6 +51,13 @@ service cloud.firestore {
       allow write: if logado() && request.auth.uid == uid;
     }
 
+    // Celulares que recebem notificações (o documento tem o código do aparelho como nome).
+    // Cada pessoa liga, muda e desliga só os próprios; o servidor lê todos para enviar.
+    match /avisos/{token} {
+      allow get, delete: if logado() && resource.data.uid == request.auth.uid;
+      allow create, update: if membro() && request.resource.data.uid == request.auth.uid;
+    }
+
     // Dados da loja
     match /itens/{id} { allow read, write: if membro(); }
     match /movimentos/{id} { allow read, write: if membro(); }

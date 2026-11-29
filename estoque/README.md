@@ -43,6 +43,9 @@ O mesmo link se reorganiza sozinho:
 - **Tablet:** abas no topo e venda atual na gaveta.
 - **Computador:** barra lateral, tabela completa e venda atual ao lado dos produtos.
 
+### Notificações no celular
+Em **Minha conta**, **Ligar notificações**: o celular avisa cada venda e cada item que chega no mínimo ou acaba, mesmo com o sistema fechado. Cada pessoa escolhe o que quer receber. Só na versão do Firebase; precisa do plano Blaze (veja [`firebase/COMO-CONFIGURAR.md`](firebase/COMO-CONFIGURAR.md), parte 8). O envio fica em `functions/` na raiz do repositório.
+
 ### Planilhas
 "Baixar planilha" gera um arquivo CSV (abre no Excel e no Google Planilhas): o estoque inteiro, ou as vendas do período escolhido no Faturamento.
 
@@ -89,6 +92,7 @@ No banco do Claude:
 | `movimentos/<id>` | `itemId`, `itemNome`, `unidade`, `tipo` (`entrada`, `saida`, `perda`, `ajuste`), `qtd`, `saldoApos`, `motivo`, `em` (data e hora), `por` |
 | `vendas/<id>` | `em`, `itens` (lista com `itemId` ou nulo para avulso, `nome`, `unidade`, `qtd`, `preco`, `custo`, `subtotal`), `subtotal`, `desconto`, `total`, `custoTotal`, `pagamento` (`pix`, `dinheiro`, `debito`, `credito`), `cliente`, `por`, `cancelada`, `canceladaEm`, `canceladaPor`, `estoqueBaixado`, `pendentes` (itens cujo estoque não baixou) |
 | `config/categorias` | `fisicos: [...]`, `organicos: [...]` |
+| `avisos/<código do aparelho>` | Só no Firebase: `uid`, `email`, `aparelho`, `vendas` e `estoqueBaixo` (sim ou não), `criadoEm` |
 
 `atualizadoPor`, `por` e `canceladaPor` guardam só o código da pessoa, nunca o nome. O nome aparece na tela na hora de mostrar.
 
@@ -105,6 +109,7 @@ O código da venda (ex.: #9SGS) são os 4 últimos caracteres do `<id>`. A tela 
    node estoque/testes/teste-firebase.js
    node estoque/testes/teste-publicado.js
    node estoque/testes/teste-movimentacoes.js
+   node estoque/testes/teste-avisos.js
    node estoque/testes/capturas.js
    ```
    O teste de vendas roda em computador, iPhone, Android, tablet e celular deitado.

@@ -80,3 +80,19 @@ A publicação automática já está pronta no repositório (`firebase.json`, `.
    Isso cria a chave e salva o segredo `FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA` no GitHub.
 3. Se o comando criar arquivos novos em `.github/workflows/` (como `firebase-hosting-*.yml`), apague esses arquivos: a publicação já está em `publicar.yml`.
 4. Faça qualquer atualização no repositório (ou rode a publicação manualmente em Actions, "Publicar no GitHub Pages", "Run workflow"). A etapa `firebase` publica sozinha.
+
+## 8. Notificações no celular (vendas e estoque baixo)
+
+Avisa no celular, mesmo com o sistema fechado, quando sai uma venda e quando um item chega no mínimo ou acaba. Funciona no Android (Chrome) e no iPhone (iOS 16.4 ou mais novo, com o sistema na Tela de Início). Só na versão do Firebase.
+
+O código já está pronto (`functions/`, `estoque/firebase-messaging-sw.js` e `.github/workflows/funcoes.yml`). Para ligar, uma vez só:
+
+1. **Plano Blaze.** No Firebase (console.firebase.google.com), projeto floricultura-bela, menu da esquerda embaixo, **Spark, Fazer upgrade**, escolha **Blaze** e cadastre o cartão. O Google cobra só o que passar da cota gratuita; com o movimento da loja, a conta deve ficar em R$ 0.
+2. **Alerta de gasto.** Na mesma tela do upgrade, ou em console.cloud.google.com/billing, **Orçamentos e alertas**, **Criar orçamento**: valor de R$ 5, avisos em 50%, 90% e 100%. Se algum dia passar disso, chega um e-mail.
+3. **Permissão para o GitHub publicar.** Em console.cloud.google.com/iam-admin/iam?project=floricultura-bela, ache a conta que começa com `github-action-`, toque no lápis, **Adicionar outro papel** e coloque **Editor** e **Usuário da conta de serviço**. Salve.
+4. **Publicar.** No GitHub, aba **Actions**, **Publicar notificações e regras**, **Run workflow**. Rode de novo sempre que o código das notificações ou as regras mudarem.
+5. **Em cada celular.** Abra o sistema, toque no ícone da conta (canto de cima), **Ligar notificações** e **Permitir**. No iPhone, antes, coloque o sistema na Tela de Início (Safari, Compartilhar, Adicionar à Tela de Início) e abra pelo ícone.
+
+Cada pessoa escolhe no próprio celular se quer receber **cada venda** e **estoque baixo**. Quem fez a venda não recebe o aviso da própria venda. Quem sai da equipe para de receber.
+
+A etapa 4 também publica as regras do banco (`firestore.rules`), então não é mais preciso colar as regras à mão.

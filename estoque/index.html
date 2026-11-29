@@ -417,6 +417,10 @@ dialog[open]::backdrop { animation: aparece var(--dur-entra) var(--ease-entra); 
 .dlg-topo button { width: var(--alvo); height: var(--alvo); flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; padding: 0; }
 form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
 .dlg-txt { margin: 0; color: var(--texto); }
+.notif { margin: 0; padding: var(--e-12); border: 1px solid var(--borda-campo); border-radius: var(--r-8); display: grid; gap: var(--e-8); min-width: 0; }
+.notif legend { padding: 0 var(--e-4); font-weight: 700; font-size: var(--t-14); color: var(--texto); }
+.notif p { margin: 0; }
+.notif .toggle { white-space: normal; }
 .campos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-12); }
 .campo { display: flex; flex-direction: column; gap: var(--e-4); min-width: 0; }
 .campo.cheio { grid-column: 1 / -1; }
@@ -987,6 +991,13 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
   <form class="dlg" id="formConta">
     <p class="dlg-txt"><b id="contaNome"></b><br><span class="item-sub" id="contaEmail"></span></p>
     <p class="dlg-txt item-sub" id="contaPapel"></p>
+    <fieldset class="notif" id="notifBloco" hidden>
+      <legend>Notificações neste celular</legend>
+      <p class="item-sub" id="notifEstado" role="status"></p>
+      <label class="toggle"><input type="checkbox" id="notifVendas" checked>Cada venda feita</label>
+      <label class="toggle"><input type="checkbox" id="notifBaixo" checked>Item que chegou no mínimo ou acabou</label>
+      <button type="button" class="btn btn-rosa btn-bloco" id="btnNotif">Ligar notificações</button>
+    </fieldset>
     <div class="dlg-rodape">
       <button type="button" class="btn btn-linha esq" id="btnEquipe" hidden>Equipe</button>
       <button type="button" class="btn btn-linha" data-fechar>Fechar</button>
@@ -2267,6 +2278,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
         $("#contaNome").textContent = nome; $("#contaEmail").textContent = email;
         $("#contaPapel").textContent = souDono ? "Você é o dono: pode liberar e tirar o acesso da equipe." : "Você faz parte da equipe da loja.";
         $("#btnEquipe").hidden = !souDono;
+        configurarNotificacoes(u, email);
         const perfis = new Map();
         pronto({
           db: fbDb,
@@ -2292,6 +2304,98 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
           },
         });
       });
+    });
+  }
+
+  /* ---------- Notificações no celular (só na versão Firebase) ---------- */
+  // O aparelho fica em avisos/<código>; o servidor (functions/index.js) manda os avisos.
+  const CHAVE_AVISO = "bela-aviso";
+  let notifLigada = false, notifToken = null, notifOuvindo = false;
+  const lerLocal = () => { try { return localStorage.getItem(CHAVE_AVISO); } catch { return null; } };
+  const gravarLocal = (v) => { try { v ? localStorage.setItem(CHAVE_AVISO, v) : localStorage.removeItem(CHAVE_AVISO); } catch { /* sem memória */ } };
+  function nomeAparelho() {
+    const ua = navigator.userAgent;
+    return /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : "Computador";
+  }
+  async function mensageiro() {
+    if (!firebase.messaging) await carregarScript(`https://www.gstatic.com/firebasejs/${FB_VERSAO}/firebase-messaging-compat.js`);
+    const m = firebase.messaging();
+    if (!notifOuvindo) {
+      notifOuvindo = true;
+      // Com o sistema aberto, o aviso aparece aqui embaixo em vez da notificação
+      m.onMessage((msg) => { const n = msg.notification || {}; toast([n.title, n.body].filter(Boolean).join(": ")); });
+    }
+    return m;
+  }
+  function mostrarNotif(texto) {
+    $("#notifEstado").textContent = texto;
+    $("#btnNotif").textContent = notifLigada ? "Desligar notificações" : "Ligar notificações";
+    $("#btnNotif").className = "btn btn-bloco " + (notifLigada ? "btn-linha" : "btn-rosa");
+  }
+  async function configurarNotificacoes(u, email) {
+    $("#notifBloco").hidden = false;
+    const btn = $("#btnNotif"), vendas = $("#notifVendas"), baixo = $("#notifBaixo");
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const suporta = "serviceWorker" in navigator && "Notification" in window && "PushManager" in window && location.protocol === "https:";
+    if (!suporta) {
+      btn.hidden = true; vendas.disabled = baixo.disabled = true;
+      $("#notifEstado").textContent = ios && !instalado
+        ? "No iPhone, primeiro coloque o sistema na Tela de Início: no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone e volte aqui."
+        : "Este navegador não recebe notificações. No Android, use o Chrome; no iPhone, abra pelo ícone da Tela de Início.";
+      return;
+    }
+    if (Notification.permission === "denied") {
+      btn.hidden = true;
+      $("#notifEstado").textContent = "As notificações estão bloqueadas para o sistema neste celular. Libere nos ajustes do navegador e abra o sistema de novo.";
+      return;
+    }
+    notifToken = lerLocal();
+    if (notifToken && Notification.permission === "granted") {
+      const d = await fbDb.doc("avisos/" + notifToken).get().catch(() => null);
+      if (d && d.exists) { notifLigada = true; vendas.checked = d.data().vendas !== false; baixo.checked = d.data().estoqueBaixo !== false; mensageiro().catch(() => {}); }
+    }
+    mostrarNotif(notifLigada ? "Ligadas. Os avisos chegam mesmo com o sistema fechado." : "Receba um aviso no celular, mesmo com o sistema fechado.");
+    const salvarPrefs = async () => {
+      if (!notifLigada || !notifToken) return;
+      await fbDb.doc("avisos/" + notifToken).set({ vendas: vendas.checked, estoqueBaixo: baixo.checked, uid: u.uid, email, atualizadoEm: new Date().toISOString() }, { merge: true })
+        .then(() => toast("Preferência salva")).catch(() => toast("Não foi possível salvar. Confira a internet."));
+    };
+    vendas.addEventListener("change", salvarPrefs);
+    baixo.addEventListener("change", salvarPrefs);
+    btn.addEventListener("click", async () => {
+      if (notifLigada) {
+        btn.disabled = true;
+        try {
+          await fbDb.doc("avisos/" + notifToken).delete();
+          (await mensageiro()).deleteToken().catch(() => {});
+          notifLigada = false; notifToken = null; gravarLocal(null);
+          mostrarNotif("Desligadas neste celular.");
+        } catch { toast("Não foi possível desligar. Confira a internet."); }
+        finally { btn.disabled = false; }
+        return;
+      }
+      // O pedido de permissão precisa vir direto do toque (exigência do iPhone)
+      const pedido = Notification.requestPermission();
+      btn.disabled = true; mostrarNotif("Ligando…");
+      try {
+        if ((await pedido) !== "granted") {
+          mostrarNotif(Notification.permission === "denied"
+            ? "Você não permitiu. Para ligar depois, libere as notificações do sistema nos ajustes do navegador."
+            : "Toque de novo e escolha Permitir.");
+          return;
+        }
+        const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js", { scope: "./" });
+        const token = await (await mensageiro()).getToken({ serviceWorkerRegistration: reg });
+        if (!token) throw new Error("sem código");
+        await fbDb.doc("avisos/" + token).set({ uid: u.uid, email, aparelho: nomeAparelho(), vendas: vendas.checked, estoqueBaixo: baixo.checked, criadoEm: new Date().toISOString() });
+        notifToken = token; notifLigada = true; gravarLocal(token);
+        mostrarNotif("Ligadas. Os avisos chegam mesmo com o sistema fechado.");
+        toast("Notificações ligadas");
+      } catch (e) {
+        console.warn("notificações", e);
+        mostrarNotif("Não foi possível ligar agora. Confira a internet e tente de novo.");
+      } finally { btn.disabled = false; }
     });
   }
 

@@ -8,3 +8,4 @@ estoque/_teste.html
 __pycache__/
 *.pyc
 _site/
+functions/node_modules/

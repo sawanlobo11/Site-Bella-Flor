@@ -1,0 +1,40 @@
+# Publica as notificações (functions/) e as regras do banco (estoque/firebase/firestore.rules)
+# no Firebase. Precisa do plano Blaze ligado no projeto floricultura-bela e da mesma chave
+# usada pelo Firebase Hosting (veja estoque/firebase/COMO-CONFIGURAR.md, parte 8).
+name: Publicar notificações e regras
+
+# Roda só quando chamada (Actions, "Run workflow"), porque precisa do plano Blaze ligado.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: funcoes
+  cancel-in-progress: false
+
+jobs:
+  funcoes:
+    runs-on: ubuntu-latest
+    env:
+      CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.CHAVE != ''
+      - uses: actions/setup-node@v4
+        if: env.CHAVE != ''
+        with:
+          node-version: 20
+      - name: Conferir os textos das notificações
+        if: env.CHAVE != ''
+        run: |
+          npm ci --prefix functions
+          node estoque/testes/teste-avisos.js --so-textos
+      - name: Publicar no Firebase
+        if: env.CHAVE != ''
+        run: |
+          printf '%s' "$CHAVE" > "$RUNNER_TEMP/chave.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/chave.json"
+          npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project floricultura-bela --non-interactive --force
+          rm -f "$RUNNER_TEMP/chave.json"
