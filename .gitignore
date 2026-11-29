@@ -7,3 +7,4 @@ estoque/_teste.html
 .DS_Store
 __pycache__/
 *.pyc
+_site/

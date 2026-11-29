@@ -94,6 +94,7 @@ O código da venda (ex.: #9SGS) são os 4 últimos caracteres do `<id>`. A tela 
    node estoque/testes/teste-vendas.js
    node estoque/testes/teste-extras.js
    node estoque/testes/teste-firebase.js
+   node estoque/testes/teste-publicado.js
    node estoque/testes/capturas.js
    ```
    O teste de vendas roda em computador, iPhone, Android, tablet e celular deitado.
