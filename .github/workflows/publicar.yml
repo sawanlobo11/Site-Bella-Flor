@@ -1,0 +1,65 @@
+# Publica o site e o sistema de estoque no GitHub Pages a cada atualização.
+# Site: https://sawanlobo11.github.io/Site-Bella-Flor/
+# Estoque e vendas: https://sawanlobo11.github.io/Site-Bella-Flor/estoque/
+#
+# Duas etapas separadas (montar e publicar), como o GitHub recomenda: a publicação
+# só começa depois que o pacote da primeira etapa já está registrado.
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main, claude/pensive-dirac-vz79ze]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar a pasta publicada
+        run: python3 scripts/montar-site.py _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  # Endereço sem o nome do dono: https://floricultura-bela.web.app/ e /estoque/
+  # Só roda depois que a chave FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA for
+  # cadastrada nos segredos do repositório (veja estoque/firebase/COMO-CONFIGURAR.md).
+  firebase:
+    runs-on: ubuntu-latest
+    env:
+      CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.CHAVE != ''
+      - name: Montar a pasta publicada
+        if: env.CHAVE != ''
+        run: python3 scripts/montar-site.py _site
+      - name: Publicar no Firebase Hosting
+        if: env.CHAVE != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FLORICULTURA_BELA }}
+          channelId: live
+          projectId: floricultura-bela
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
