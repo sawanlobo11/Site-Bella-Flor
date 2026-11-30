@@ -796,6 +796,7 @@ form.dlg { padding: var(--e-16); display: grid; gap: var(--e-12); }
       <div><h1 id="tMovs" tabindex="-1">Movimentações</h1><p>Tudo o que entrou e saiu do estoque, por produto.</p></div>
       <div class="cabeca-acoes">
         <button class="btn btn-linha" id="btnCsvMovs" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar planilha</button>
+        <button class="btn btn-linha" id="btnApagarMovs" type="button" hidden>Apagar histórico</button>
       </div>
     </div>
     <div class="mov-layout">
@@ -964,6 +965,20 @@ Adubo NPK 10-10-10 - 18,50 - 25 - 5 kg</pre>
     <div class="dlg-rodape">
       <button type="button" class="btn btn-linha" data-fechar>Cancelar</button>
       <button type="submit" class="btn btn-rosa" id="btnSalvarMov">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgApagarMovs" aria-labelledby="dlgApagarMovsTit">
+  <div class="dlg-topo"><h2 id="dlgApagarMovsTit">Apagar o histórico?</h2><button type="button" data-fechar aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form class="dlg" id="formApagarMovs" novalidate>
+    <p class="dlg-txt">Todas as movimentações somem, de todos os produtos, para todo mundo. <b>Não dá para desfazer.</b> Os produtos, as quantidades atuais e as vendas continuam como estão.</p>
+    <p class="dlg-txt item-sub">Se quiser guardar uma cópia, feche e toque antes em Baixar planilha.</p>
+    <div class="campo"><label for="apgConfirma">Para confirmar, digite APAGAR</label><input id="apgConfirma" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+    <p class="erro-msg" id="apgErro" role="alert" hidden></p>
+    <div class="dlg-rodape">
+      <button type="button" class="btn btn-linha" data-fechar>Manter</button>
+      <button type="submit" class="btn btn-perigo" id="btnApgConfirma" disabled>Apagar tudo</button>
     </div>
   </form>
 </dialog>
@@ -2477,6 +2492,7 @@ Adubo NPK 10-10-10 - 18,50 - 25 - 5 kg</pre>
         $("#contaNome").textContent = nome; $("#contaEmail").textContent = email;
         $("#contaPapel").textContent = souDono ? "Você é o dono: pode liberar e tirar o acesso da equipe." : "Você faz parte da equipe da loja.";
         $("#btnEquipe").hidden = !souDono;
+        $("#btnApagarMovs").hidden = !souDono;
         configurarNotificacoes(u, email);
         const perfis = new Map();
         pronto({
@@ -2600,6 +2616,31 @@ Adubo NPK 10-10-10 - 18,50 - 25 - 5 kg</pre>
       } finally { btn.disabled = false; }
     });
   }
+
+  // Apagar todo o histórico de movimentações (só o dono, só no Firebase)
+  $("#btnApagarMovs").addEventListener("click", () => {
+    $("#formApagarMovs").reset(); $("#apgErro").hidden = true; $("#btnApgConfirma").disabled = true;
+    $("#dlgApagarMovs").showModal(); $("#apgConfirma").focus();
+  });
+  $("#apgConfirma").addEventListener("input", (e) => { $("#btnApgConfirma").disabled = norm(e.target.value).trim() !== "apagar"; });
+  $("#formApagarMovs").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!souDono || norm($("#apgConfirma").value).trim() !== "apagar") return;
+    const btn = $("#btnApgConfirma"); btn.disabled = true;
+    let apagadas = 0;
+    try {
+      for (;;) {
+        const lote = await fbDb.collection("movimentos").limit(400).get();
+        if (lote.empty) break;
+        const b = fbDb.batch(); lote.docs.forEach((d) => b.delete(d.ref)); await b.commit();
+        apagadas += lote.size; btn.textContent = `Apagando… ${apagadas}`;
+      }
+      $("#dlgApagarMovs").close();
+      toast(apagadas ? `Histórico apagado (${apagadas} movimentações)` : "O histórico já estava vazio");
+    } catch (err) {
+      const el = $("#apgErro"); el.textContent = (apagadas ? `${apagadas} foram apagadas. ` : "") + erroEscrita(err); el.hidden = false;
+    } finally { btn.textContent = "Apagar tudo"; btn.disabled = false; }
+  });
 
   // Minha conta e equipe
   $("#btnConta").addEventListener("click", () => $("#dlgConta").showModal());

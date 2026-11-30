@@ -66,6 +66,7 @@ Em **Minha conta**, **Ligar notificações**: o celular avisa cada venda e cada 
 - Produtos excluídos continuam com o histórico guardado.
 - Atalhos: "Ver todas" no painel do Estoque, o nome do produto no painel e o botão "Histórico" na janela do item.
 - "Baixar planilha" gera as movimentações filtradas.
+- **Apagar histórico** (só o dono, na versão do Firebase): apaga todas as movimentações, depois de digitar APAGAR. Produtos, quantidades e vendas continuam.
 
 ### Faturamento
 - Períodos: Hoje, Semana (segunda a domingo) e Mês.

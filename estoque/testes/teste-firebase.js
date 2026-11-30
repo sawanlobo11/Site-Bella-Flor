@@ -99,6 +99,18 @@ const TESTE = path.join(__dirname, '..', '_teste-firebase.html');
   const quem = await p.evaluate(async () => { const s = await new Promise((r) => window.__db.collection('vendas').onSnapshot(r)); return s.docs[0].data().por; });
   confere(quem === 'u_donobelacom', 'venda não guardou quem vendeu: ' + quem);
 
+  // 4b. Dono apaga todo o histórico de movimentações (produtos e vendas ficam)
+  await p.evaluate(async () => { for (let i = 0; i < 3; i++) await window.__db.collection('movimentos').add({ itemId: 'rosa', itemNome: 'Rosa', tipo: 'entrada', qtd: 1, em: new Date().toISOString() }); });
+  await p.evaluate(() => { location.hash = 'movimentacoes'; }); await p.waitForTimeout(300);
+  confere(await p.isVisible('#btnApagarMovs'), 'dono deveria ver Apagar histórico');
+  await p.tap('#btnApagarMovs'); await p.waitForTimeout(200);
+  confere(await p.isDisabled('#btnApgConfirma'), 'apagar deveria pedir confirmação');
+  await p.fill('#apgConfirma', 'apagar'); await p.tap('#btnApgConfirma'); await p.waitForTimeout(500);
+  const sobrou = await p.evaluate(async () => (await window.__db.collection('movimentos').get()).size);
+  const vendasFicam = await p.evaluate(async () => (await window.__db.collection('vendas').get()).size);
+  confere(sobrou === 0 && vendasFicam === 1, `histórico não foi apagado direito: sobrou ${sobrou}, vendas ${vendasFicam}`);
+  confere((await p.$$eval('#movLista li:not(.dia-sep)', (l) => l.length)) === 0, 'lista de movimentos deveria ficar vazia');
+
   // 5. Segunda pessoa no mesmo banco: liberada entra, não liberada é barrada
   await p.evaluate(async () => { await window.__auth.signOut(); });
   // Novas aberturas da página, com o dono e a equipe já cadastrados no banco
@@ -115,6 +127,8 @@ const TESTE = path.join(__dirname, '..', '_teste-firebase.html');
   confere(!(await p3.isVisible('#telaEntrada')), 'funcionária liberada não conseguiu entrar');
   await p3.tap('#btnConta'); await p3.waitForTimeout(150);
   confere(!(await p3.isVisible('#btnEquipe')), 'funcionária não deveria ver Equipe');
+  await p3.keyboard.press('Escape'); await p3.evaluate(() => { location.hash = 'movimentacoes'; }); await p3.waitForTimeout(200);
+  confere(!(await p3.isVisible('#btnApagarMovs')), 'funcionária não deveria ver Apagar histórico');
   confere((await p3.textContent('#contaNome')) === 'Maria', 'nome da funcionária errado');
 
   await b.close(); fs.unlinkSync(TESTE);

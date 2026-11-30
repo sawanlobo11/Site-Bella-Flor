@@ -20,7 +20,7 @@ window.claude = { use: async (n) => {
   if (window.__dbFalso) return window.__dbFalso;
   const store = {}; const subs = [];
   const notify = () => subs.forEach(f => f());
-  const snapDoc = (p) => ({ id: p.split('/').pop(), exists: p in store, data: () => store[p], metadata: {fromCache: !!window.__soCache} });
+  const snapDoc = (p) => ({ id: p.split('/').pop(), exists: p in store, data: () => store[p], ref: docRef(p), metadata: {fromCache: !!window.__soCache} });
   const docRef = (p) => ({ id: p.split('/').pop(), path: p,
     get: async () => snapDoc(p),
     set: async (d) => { store[p] = JSON.parse(JSON.stringify(d)); notify(); },
@@ -31,11 +31,13 @@ window.claude = { use: async (n) => {
     doc: (id) => docRef(c + '/' + (id || Math.random().toString(36).slice(2))),
     add: async (d) => { const r = docRef(c + '/' + Math.random().toString(36).slice(2)); await r.set(d); return r; },
     orderBy: (f, dir) => coll(c, [f, dir], lim), limit: (n) => { if (!window.__semTetoLimit && !(n >= 1 && n <= 1000)) throw Object.assign(new Error("limit deve ser de 1 a 1000"), { code: "invalid_argument" }); return coll(c, ord, n); },
+    get: async () => { let docs = Object.keys(store).filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map(snapDoc); if (lim) docs = docs.slice(0, lim); return { docs, size: docs.length, empty: !docs.length }; },
     onSnapshot: (fn) => { const f = () => { let docs = Object.keys(store).filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map(snapDoc);
       if (ord) docs.sort((a, b) => (a.data()[ord[0]] > b.data()[ord[0]] ? 1 : -1) * (ord[1] === 'desc' ? -1 : 1));
       if (lim) docs = docs.slice(0, lim); fn({ docs, size: docs.length, empty: !docs.length, metadata: {fromCache: !!window.__soCache} }); };
       subs.push(f); setTimeout(f, 50); return () => {}; } });
-  return (window.__dbFalso = { doc: docRef, collection: (c) => coll(c) });
+  const batch = () => { const ops = []; return { delete: (r) => ops.push(r), commit: async () => { for (const r of ops) await r.delete(); } }; };
+  return (window.__dbFalso = { doc: docRef, collection: (c) => coll(c), batch });
 }};`;
 (async () => {
   let html = fs.readFileSync(PAGINA, 'utf8');
